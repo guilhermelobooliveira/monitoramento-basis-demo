@@ -1,0 +1,43 @@
+/* Verificações sem dependências externas. Execute: node teste.js */
+'use strict';
+const fs = require('node:fs');
+const vm = require('node:vm');
+const assert = require('node:assert/strict');
+const nodes = {};
+function el(id) {
+  if (!nodes[id]) nodes[id] = { value: '', innerHTML: '', textContent: '', checked: false, selectedIndex: 0, options: [{text:'Todos os ambientes'}, {text:'Produção'}, {text:'Qualidade'}, {text:'Desenvolvimento'}], events: {}, addEventListener(event, handler) { this.events[event] = handler; } };
+  return nodes[id];
+}
+el('environmentFilter').value = 'all';
+let intervalFn = null;
+let intervalCleared = false;
+const sandbox = { document: {getElementById: el}, window: {setInterval(fn, ms) { assert.equal(ms, 15000); intervalFn = fn; return 7; }, clearInterval(id) { assert.equal(id, 7); intervalCleared = true; }}, Date };
+vm.runInNewContext(fs.readFileSync('app.js', 'utf8'), sandbox);
+assert.match(el('systemGrid').innerHTML, /PRD-01/);
+assert.match(el('systemGrid').innerHTML, /QAS-01/);
+assert.match(el('systemGrid').innerHTML, /DEV-01/);
+assert.match(el('environmentCount').textContent, /3 ambientes/);
+assert.match(el('alertList').innerHTML, /92%.*DEV-01/s);
+assert.match(el('jobsBody').innerHTML, /Z_DEMO_CARGA/);
+el('environmentFilter').value = 'quality';
+el('environmentFilter').selectedIndex = 2;
+el('environmentFilter').events.change();
+assert.match(el('systemGrid').innerHTML, /QAS-01/);
+assert.doesNotMatch(el('systemGrid').innerHTML, /PRD-01|DEV-01/);
+assert.match(el('resourceGrid').innerHTML, /48/);
+assert.match(el('alertList').innerHTML, /Sem alertas de capacidade/);
+assert.doesNotMatch(el('jobsBody').innerHTML, /Z_DEMO_CARGA/);
+el('refreshButton').events.click();
+assert.match(el('simulatedTime').textContent, /26 dez 2026 · 17:05 BRT/);
+assert.match(el('resourceGrid').innerHTML, /52/);
+el('autoRefresh').checked = true;
+el('autoRefresh').events.change();
+assert.equal(typeof intervalFn, 'function');
+intervalFn();
+assert.match(el('simulatedTime').textContent, /17:10 BRT/);
+el('autoRefresh').checked = false;
+el('autoRefresh').events.change();
+assert.equal(intervalCleared, true);
+for (let i = 0; i < 82; i++) el('refreshButton').events.click();
+assert.match(el('simulatedTime').textContent, /27 dez 2026 · 00:00 BRT/);
+console.log('Testes passaram: renderização, filtros, recursos, alertas, jobs, atualização e troca de data.');
