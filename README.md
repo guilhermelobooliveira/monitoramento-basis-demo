@@ -30,7 +30,8 @@ Com o Node.js instalado, execute `node teste.js` na pasta do projeto. Os testes 
 
 ```text
 index.html   Estrutura e conteúdo da página
-styles.css   Estilos e responsividade
+styles.css   Importa os arquivos de estilo
+estilos-*.css  Estilos e responsividade
 app.js       Dados de exemplo, filtros e simulação
 teste.js     Testes automatizados opcionais
 README.md    Documentação do projeto
