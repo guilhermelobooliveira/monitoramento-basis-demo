@@ -1,5 +1,7 @@
 # Observabilidade Basis | Painel demonstrativo
 
+[Veja o painel demonstrativo online](https://pages.toqi.life/p/btkovpernwqohv5rztws6xzwbm)
+
 Painel didático para portfólio inspirado em rotinas de monitoramento de ambientes SAP Basis e infraestrutura. Mostra uma paisagem fictícia, com indicadores de capacidade, alertas e jobs em lote.
 
 > **Importante:** todos os ambientes, nomes, valores, horários, jobs e eventos são fictícios. Este projeto **não se conecta ao SAP ou a qualquer infraestrutura real**, não realiza coleta nem monitoramento ao vivo e não contém dados de empregadores ou clientes. É uma demonstração de interface, não uma ferramenta de produção.
